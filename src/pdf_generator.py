@@ -22,40 +22,40 @@ PAGE_HEIGHT = 2339
 MARGIN_X = 130
 CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN_X
 
-HEADER_TEXT = "MERIDIAN CLOUD SYSTEMS — INTERNAL OPERATIONS HANDBOOK (REV 4.2)"
-FOOTER_TEXT = "CONFIDENTIAL | Document ID: MCS-OPS-2026 | Internal Engineering Use Only"
+HEADER_TEXT = "HELIOS ORBITAL SYSTEMS — SATELLITE TELEMETRY & GROUND OPS MANUAL (REV 3.1)"
+FOOTER_TEXT = "CONTROLLED | Document ID: HOS-OPS-2026 | Flight & Ground Engineering"
 DUPLICATE_BANNER = (
-    "NOTICE: All production changes require an approved Change Ticket (CHG-ID) "
-    "and dual engineer sign-off before execution."
+    "NOTICE: All spacecraft telecommand uploads require an approved Flight Directive "
+    "(FD-ID) and dual-operator Two-Person Integrity (TPI) verification."
 )
 
 PAGES_CONTENT: List[Dict[str, Any]] = [
     {
         "page": 1,
-        "title": "1. Environments, Deployments & Change Freeze Windows",
+        "title": "1. Ground Station Network & Pass Scheduling",
         "sections": [
             (
-                "1.1 Production & Staging Environments",
-                "Meridian Cloud Systems operates three isolated deployment tiers: dev-sandbox, "
-                "staging-eu (Frankfurt), and prod-us-east (Virginia). All production workloads run "
-                "behind the Envoy edge proxy with TLS 1.3 enforced. Feature flags are managed in "
-                "LaunchControl and require at least 15 minutes of canary observation at 5% traffic "
-                "before promoting to 100%."
+                "1.1 Primary & Backup Ground Stations",
+                "Helios Orbital Systems operates three S-band and X-band tracking stations: "
+                "gs-alaska-north (Fairbanks), gs-svalbard-polar (Norway), and gs-canberra-south "
+                "(Australia). S-band uplink operates at 2045.5 MHz with AES-256-GCM command "
+                "encryption; X-band science downlink operates at 8210.0 MHz at 320 Mbps."
             ),
             (
-                "1.2 Deployment Windows & Change Freeze Policy",
-                "Standard production deployments are permitted Monday through Thursday between "
-                "08:00 UTC and 18:00 UTC. A mandatory Change Freeze applies every Friday after "
-                "14:00 UTC, during all public holidays, and during the last five business days of "
-                "each quarter. Emergency hotfixes during a Change Freeze require explicit approval "
-                "from both the VP of Infrastructure and the on-call Incident Commander."
+                "1.2 Pass Scheduling & Blackout Windows",
+                "Standard commanding passes are scheduled Monday through Saturday between "
+                "04:00 UTC and 22:00 UTC. A mandatory Telemetry Blackout applies during solar "
+                "conjunction windows, every Sunday between 00:00 UTC and 06:00 UTC for antenna "
+                "calibration, and whenever elevation is below 7.5 degrees. Emergency commanding "
+                "during a blackout requires dual authorization from the Flight Operations Director "
+                "and the Lead Orbital Dynamics Engineer."
             ),
             (
-                "1.3 Rollback Thresholds",
-                "Automated rollback triggers immediately if HTTP 5xx error rates exceed 1.5% over "
-                "any rolling 3-minute window or if p99 API latency rises above 850 ms for more than "
-                "5 minutes post-deploy. Manual rollbacks must be completed within 10 minutes using "
-                "the command “mcs-deploy rollback --env prod-us-east --revision previous”."
+                "1.3 Link Acquisition & Abort Thresholds",
+                "Automatic pass abort triggers if carrier-to-noise ratio (C/N0) drops below "
+                "42 dB-Hz for 45 consecutive seconds or if antenna pointing error exceeds 0.35 "
+                "degrees. Manual pass handoff must be completed within 90 seconds using the "
+                "command \"helios-ctl pass handoff --sat HOS-04 --station gs-svalbard-polar\"."
             ),
         ],
         "include_banner": True,
@@ -63,196 +63,180 @@ PAGES_CONTENT: List[Dict[str, Any]] = [
     },
     {
         "page": 2,
-        "title": "2. Incident Severity Levels & Escalation SLAs",
+        "title": "2. Spacecraft Anomaly Levels & Escalation SLAs",
         "sections": [
             (
-                "2.1 Severity Classification Matrix",
-                "SEV-1 (Critical): Complete production outage, data corruption risk, or core "
-                "authentication failure affecting more than 25,000 users or causing over $50,000/hour "
-                "in revenue impact. Required acknowledgement SLA is 15 minutes, with a live war room "
-                "bridge opened within 30 minutes and external status page updates every 30 minutes."
+                "2.1 Anomaly Classification Matrix",
+                "ANOM-1 (Critical): Loss of attitude control, tumbling rate above 2.5 deg/s, or "
+                "main bus voltage drop below 24.2 V affecting mission safety. Required "
+                "acknowledgement SLA is 10 minutes, with a Flight Control Loop opened within 15 "
+                "minutes and mission status bulletins issued every 20 minutes."
             ),
             (
-                "2.2 SEV-2, SEV-3, and SEV-4 Standards",
-                "SEV-2 (High): Partial service degradation or single-region latency spike with no "
-                "full outage; acknowledgement SLA is 30 minutes and status updates are sent hourly. "
-                "SEV-3 (Medium): Non-critical bug with an available workaround; target resolution "
-                "is within 3 business days. SEV-4 (Low): Cosmetic UI defects or minor internal tooling "
-                "issues resolved during normal sprint cycles."
+                "2.2 ANOM-2, ANOM-3, and ANOM-4 Standards",
+                "ANOM-2 (High): Partial payload reset or single reaction wheel saturation with "
+                "safe-mode entry; acknowledgement SLA is 25 minutes with hourly status updates. "
+                "ANOM-3 (Medium): Non-critical star tracker blinding or telemetry packet jitter "
+                "with automated recovery; target resolution is within 48 hours. ANOM-4 (Low): "
+                "Ground UI display lag or archival log delay resolved in the next scheduled sprint."
             ),
             (
-                "2.3 On-Call Escalation & Postmortems",
-                "Primary alerts page the #oncall-core PagerDuty rotation. If unacknowledged after "
-                "15 minutes for SEV-1, escalation routes automatically to the Staff SRE Secondary "
-                "and Engineering Director. Every SEV-1 and SEV-2 incident requires a blameless "
-                "postmortem published in Confluence within 48 hours of incident resolution."
+                "2.3 Escalation & Safe-Mode Recovery",
+                "Unacknowledged ANOM-1 alerts page the Mission Director after 10 minutes. Exiting "
+                "spacecraft Safe Mode requires a verified power-positive attitude for at least 2 "
+                "consecutive orbits (192 minutes) and written sign-off from the Subsystem Lead."
             ),
         ],
         "include_banner": True,
     },
     {
         "page": 3,
-        "title": "3. API Gateway Rate Limiting & Quota Errors",
+        "title": "3. Telemetry Ingestion, Rate Limits & Error Codes",
         "sections": [
             (
-                "3.1 Token Bucket Limits & Throttling Tiers",
-                "The Meridian API Gateway enforces a token bucket rate limiter per tenant API key. "
-                "Standard Enterprise tenants receive a sustained quota of 300 requests per second "
-                "and a burst ceiling of 1,200 requests per minute. Requests exceeding the bucket "
-                "receive HTTP 429 with error code ERR-429-QUOTA and a Retry-After header specifying "
-                "the cooldown delay in seconds."
+                "3.1 CCSDS Frame Processing & Quotas",
+                "Ground receivers ingest CCSDS telemetry frames at 1,500 frames/sec baseline per "
+                "satellite, bursting up to 3,000 frames/sec during high-rate science dumps."
             ),
             (
-                "3.2 Diagnosing ERR-429-QUOTA vs ERR-503-POOL-EXHAUSTED",
-                "Do not confuse ERR-429-QUOTA with ERR-503-POOL-EXHAUSTED. ERR-429-QUOTA originates "
-                "at the Envoy edge tier due to client request volume exceeding tenant limits, whereas "
-                "ERR-503-POOL-EXHAUSTED originates inside upstream application pods when database "
-                "connection pools saturate. Check the X-Meridian-Origin header to confirm the source."
+                "3.2 Telemetry Error Codes & Diagnostics",
+                "ERR-429-FRAME-DROP originates at the ground ingest concentrator when incoming "
+                "frame rates exceed the station buffer allocation. ERR-503-DECODER-FULL "
+                "originates from downstream Reed-Solomon decoder workers when ring buffers "
+                "saturate. Check the X-Helios-Ingest-Node header to confirm the origin."
             ),
             (
-                "3.3 Emergency Tenant Quota Boost",
-                "When a legitimate enterprise customer experiences unexpected traffic spikes during a "
-                "product launch, the on-call engineer may grant a temporary 4-hour quota boost up to "
-                "2x the baseline limit by running “mcs-cli quota boost --tenant <tenant_id> --ttl 4h”. "
-                "Any boost lasting longer than 4 hours requires Finance and Capacity Planning sign-off."
+                "3.3 Temporary Buffer Boosts",
+                "The on-call Ground Systems Engineer may grant a temporary 6-hour ingest buffer "
+                "boost of up to 2x baseline for high-priority science campaigns by running: "
+                "\"helios-ctl ingest boost --sat <sat_id> --ttl 6h\". Any boost lasting longer "
+                "than 6 hours requires Payload Operations and Ground Capacity approval."
             ),
         ],
         "include_banner": False,
     },
     {
         "page": 4,
-        "title": "4. Database Failover, Read Replicas & Connection Pooling",
+        "title": "4. Cryptographic Key Rotation & Command Security",
         "sections": [
             (
-                "4.1 PostgreSQL Primary-Standby Topology",
-                "Core transactional state is stored in PostgreSQL 16 clusters deployed across three "
-                "Availability Zones in us-east-1. Synchronous streaming replication maintains a "
-                "hot standby with a Recovery Point Objective (RPO) of 5 seconds and a target Recovery "
-                "Time Objective (RTO) of 90 seconds. Read-only analytics queries must target the "
-                "read-replica endpoint db-ro.internal rather than the primary writer."
+                "4.1 Uplink & Downlink Key Lifecycle",
+                "Spacecraft master KEK (Key Encryption Keys) rotate every 180 days, while "
+                "session TC (Telecommand) keys rotate every 14 days. Compromised ground operator "
+                "tokens must be revoked within 5 minutes using: "
+                "\"helios-ctl auth revoke --operator <op_id>\"."
             ),
             (
-                "4.2 PgBouncer Connection Pool & Saturation Recovery",
-                "Application microservices connect through PgBouncer in transaction pooling mode, "
-                "capped at 80 server connections per pod and 2,400 total active connections per cluster. "
-                "If ERR-503-POOL-EXHAUSTED spikes, inspect pg_stat_activity for idle-in-transaction "
-                "sessions older than 60 seconds and terminate blocked queries before scaling pods."
+                "4.2 Flight Software & Ground Access Control",
+                "All flight-software patch uploads require Hardware Security Module (HSM) "
+                "signing, FIDO2 hardware key authentication, and dual-operator Two-Person "
+                "Integrity (TPI) verification."
             ),
             (
-                "4.3 Manual Failover Procedure",
-                "If automated Patroni leader election fails during a primary AZ outage, promote the "
-                "healthiest synchronous replica manually by verifying replication lag is under 10 MB "
-                "and executing “pgctl promote --cluster prod-db-01 --confirm”. Immediately update "
-                "the service discovery record and verify write health via synthetic canary probes."
+                "4.3 Security Incident Reporting",
+                "Suspected command spoofing, unauthorized RF transmission, or HSM tamper alerts "
+                "must be reported to flightsec@helios-orbital.internal within 30 minutes of "
+                "detection."
             ),
         ],
         "include_banner": True,
     },
     {
         "page": 5,
-        "title": "5. Kubernetes Autoscaling & Pod OOM Troubleshooting",
+        "title": "5. Orbit Determination, Conjunctions & Debris Avoidance",
         "sections": [
             (
-                "5.1 Horizontal Pod Autoscaler (HPA) & Pod Disruption Budgets",
-                "Production stateless services use Horizontal Pod Autoscaler targeting 65% average "
-                "CPU utilization with a scale-up stabilization window of 30 seconds and a scale-down "
-                "cooldown of 300 seconds. Every tier-1 deployment must define a PodDisruptionBudget "
-                "with minAvailable set to 2 to prevent voluntary node drains from causing downtime."
+                "5.1 Conjunction Screening & Pc Thresholds",
+                "Orbital conjunctions are screened every 6 hours against the 18th Space Defense "
+                "Squadron catalog. A collision avoidance maneuver (CAM) is mandatory if the "
+                "probability of collision (Pc) exceeds 1.0e-4 or miss distance is under 500 meters "
+                "within 24 hours of Time of Closest Approach (TCA)."
             ),
             (
-                "5.2 Resolving OOMKilled (Exit Code 137) Crashes",
-                "Pods terminated with reason OOMKilled and exit code 137 exceeded their cgroup memory "
-                "limit. Engineers must capture a heap profile before increasing limits. Per Meridian "
-                "cluster policy, container memory limits must never exceed 1.5x the memory request "
-                "to prevent noisy-neighbor eviction cascades on shared worker nodes."
+                "5.2 Propellant Reserves & Thruster Burns",
+                "Hall-effect xenon thrusters require a minimum 12% propellant reserve (4.8 kg "
+                "xenon) reserved strictly for end-of-life deorbiting. Routine drag-makeup burns "
+                "may not exceed 18 minutes per orbit."
             ),
             (
-                "5.3 Critical Node Taints & Scheduling",
-                "Dedicated payment and auth workloads run on high-memory nodes tainted with "
-                "“workload=critical:NoSchedule”. Non-critical batch jobs and logging sidecars are "
-                "prohibited from adding tolerations for this taint without Architecture Review approval."
+                "5.3 Post-Maneuver Ephemeris Verification",
+                "After any CAM, ground operators must collect at least 3 consecutive ranging "
+                "passes and publish updated OEM ephemeris files within 4 hours of burn "
+                "completion."
             ),
         ],
         "include_banner": False,
     },
     {
         "page": 6,
-        "title": "6. Security, Secrets Rotation & Compromised Credentials",
+        "title": "6. Data Archival, Retention & Payload Calibration",
         "sections": [
             (
-                "6.1 HashiCorp Vault Leases & Key Rotation Cadence",
-                "All database credentials are dynamically generated by HashiCorp Vault with a "
-                "maximum lease TTL of 30 days. Service-to-service API keys rotate automatically every "
-                "90 days, while root signing certificates rotate annually. Hardcoding static secrets "
-                "in Git repositories or container environment files is strictly prohibited."
+                "6.1 Telemetry & Science Data Retention",
+                "Raw Level-0 CCSDS frames are retained in hot NVMe storage for 45 days and cold "
+                "glacier archives for 7 years. Flight command audit logs are stored in immutable "
+                "WORM buckets for 10 years."
             ),
             (
-                "6.2 Compromised Credential & Breach Response Protocol",
-                "If an API key with prefix mcs_live_ is suspected of leaking in public source code "
-                "or logs, immediately revoke it using “vault-ops revoke --key-prefix mcs_live_” and "
-                "rotate downstream webhook secrets. Any confirmed or suspected credential exposure "
-                "must be reported to secops@meridian.internal within 45 minutes of discovery."
+                "6.2 Radiometric & Optical Calibration",
+                "Multispectral imaging payloads undergo dark-current and flat-field calibration "
+                "every 30 days over the Railroad Valley calibration site. Calibration coefficients "
+                "exceeding 3.5% drift trigger an automatic payload recalibration flag."
             ),
             (
-                "6.3 Privileged Access & Hardware MFA",
-                "Production bastion SSH and AWS root console access require FIDO2 hardware security "
-                "keys (YubiKey 5 series). SMS-based one-time passcodes are disabled across all "
-                "engineering accounts, and temporary break-glass admin sessions auto-expire after 2 hours."
+                "6.3 Data Export & Embargo Policy",
+                "Raw Level-0 imagery may not be exported to external partner buckets until "
+                "automated cloud-masking and geolocation verification (RMSE < 8.0 meters) "
+                "complete."
             ),
         ],
-        "include_banner": True,
+        "include_banner": False,
     },
     {
         "page": 7,
-        "title": "7. Backups, Disaster Recovery & Cold Archive Restores",
+        "title": "7. Launch & Early Orbit Phase (LEOP) Readiness",
         "sections": [
             (
-                "7.1 Backup Schedule & Retention Tiers",
-                "Automated hourly incremental WAL snapshots stream continuously to the encrypted "
-                "cross-region bucket s3://mcs-dr-vault-us-west using customer-managed KMS keys. "
-                "Daily full database snapshots are retained in standard S3 for 35 days, after which "
-                "monthly compliance snapshots transition to Glacier Deep Archive for 7 years."
+                "7.1 Separation & Initial Acquisition",
+                "Solar array deployment must be confirmed within 18 minutes of launch vehicle "
+                "separation. Initial S-band beacon acquisition is expected over "
+                "gs-canberra-south at T+34 minutes."
             ),
             (
-                "7.2 Glacier Cold Archive Restore Timelines",
-                "Restoring historical datasets from Glacier Deep Archive requires 12 hours using "
-                "Standard retrieval or up to 48 hours using Bulk retrieval; Expedited retrieval is "
-                "not supported for Deep Archive objects. Always verify archive integrity after "
-                "staging by running “sha256sum --verify manifest.sha256” prior to database import."
+                "7.2 Commissioning Gate Criteria",
+                "Before transitioning from LEOP to nominal operations, the spacecraft must "
+                "complete 72 hours of thermal-vacuum soak verification, full reaction wheel "
+                "zero-bias checks, and a simulated ANOM-2 safe-mode recovery drill."
             ),
             (
-                "7.3 Monthly Disaster Recovery Drills",
-                "The Reliability Engineering team executes a full isolated DR restore drill on the "
-                "second Tuesday of every month at 02:00 UTC. Restore metrics (actual RTO and RPO) "
-                "are logged in the compliance ledger and audited quarterly by external SOC 2 assessors."
+                "7.3 Ground Readiness Sign-Off",
+                "All ground software releases supporting a LEOP window are frozen 14 days prior "
+                "to the L-0 launch date."
             ),
         ],
         "include_banner": False,
     },
     {
         "page": 8,
-        "title": "8. Customer SLA Guarantee & Credit Reimbursement Policy",
+        "title": "8. Mission Availability SLAs & Ground Maintenance",
         "sections": [
             (
-                "8.1 Monthly Uptime Guarantee & Credit Tiers",
-                "Meridian Cloud Systems guarantees 99.95% monthly uptime for paid Enterprise API "
-                "plans. If monthly availability falls below 99.95% but stays at or above 99.0%, "
-                "affected customers qualify for a 10% service credit. Availability below 99.0% "
-                "earns a 25% credit, and availability below 95.0% earns the maximum 50% credit."
+                "8.1 Uptime & Latency Commitments",
+                "Helios Orbital Systems guarantees 99.90% monthly availability for primary X-band "
+                "telemetry delivery and 99.99% availability for S-band emergency commanding "
+                "channels. End-to-end command uplink latency must remain under 450 ms."
             ),
             (
-                "8.2 SLA Credit Claim Process",
-                "Customers must submit SLA credit requests through the billing portal within "
-                "14 business days following official incident closure. Requests must include the "
-                "incident reference ID and timestamped request logs. Approved credits apply "
-                "exclusively to future monthly invoices and are never issued as cash refunds."
+                "8.2 Scheduled Ground Maintenance",
+                "Antenna pedestal lubrication and RF feedhorn inspections occur during the "
+                "Sunday 00:00 UTC to 06:00 UTC calibration window with 96 hours advance notice "
+                "to payload customers."
             ),
             (
                 "8.3 SLA Exclusions",
-                "Downtime caused by scheduled maintenance windows announced at least 72 hours in "
-                "advance, customer-side DNS misconfigurations, exceeded tenant rate limits "
-                "(ERR-429-QUOTA), or force majeure upstream ISP failures is excluded from SLA "
-                "uptime calculations."
+                "Availability calculations exclude scheduled Sunday calibration windows, severe "
+                "local weather (rain fade > 18 dB at X-band), solar proton storms exceeding NOAA "
+                "S3 levels, and customer-side ground VPN outages."
             ),
         ],
         "include_banner": False,
@@ -329,7 +313,7 @@ def _render_page(page_spec: Dict[str, Any], total_pages: int, fonts: Dict[str, A
 
     # Intentional duplicate line within Page 1 to test intra-document duplicate removal
     if page_spec.get("extra_duplicate_line"):
-        dup_note = "Standard production deployments are permitted Monday through Thursday between 08:00 UTC and 18:00 UTC."
+        dup_note = "Standard commanding passes are scheduled Monday through Saturday between 04:00 UTC and 22:00 UTC."
         y = _draw_wrapped_text(draw, dup_note, MARGIN_X, y, fonts["body"], max_chars=82, line_spacing=14, fill=(55, 60, 70))
         y += 28
 

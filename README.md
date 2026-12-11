@@ -1,6 +1,6 @@
 # RAG Assignment — Image-to-Text Pipeline
 
-A complete, end-to-end Retrieval-Augmented Generation (RAG) assistant built over an **image-only scanned PDF** (`data/meridian_ops_handbook_scanned.pdf`, 8 pages, 0 embedded text characters). Implements every required indexing, hybrid retrieval, grounded generation, and evaluation step.
+A complete, end-to-end Retrieval-Augmented Generation (RAG) assistant built over an image-only scanned PDF (`data/helios_orbital_ops_manual_scanned.pdf`, 8 pages). Implements every required indexing, hybrid retrieval, grounded generation, and evaluation step.
 
 ---
 
@@ -37,7 +37,7 @@ A complete, end-to-end Retrieval-Augmented Generation (RAG) assistant built over
 ├── terminal_output.txt                  # Complete terminal output (STEP 0 to RUN COMPLETE)
 ├── requirements.txt                     # Pinned Python dependencies
 ├── data/
-│   └── meridian_ops_handbook_scanned.pdf # Generated 8-page image-only scanned PDF
+│   └── helios_orbital_ops_manual_scanned.pdf # Generated 8-page image-only scanned PDF
 └── src/
     ├── config.py                        # Paths, model names, chunking & retrieval parameters
     ├── pdf_generator.py                 # Generates the image-only scanned PDF
@@ -90,7 +90,7 @@ Interactive prompt for the instructor's question:
 ```
 Or supply the instructor's question via CLI:
 ```bash
-.venv/bin/python main.py --instructor-question "How quickly must we report a leaked mcs_live_ API key?" --skip-eval
+.venv/bin/python main.py --instructor-question "What is the ANOM-1 acknowledgement SLA?" --skip-eval
 ```
 
 ### 3. View Specific Steps from Saved Terminal Output

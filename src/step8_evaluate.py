@@ -10,11 +10,10 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import pandas as pd
-from anthropic import Anthropic
 
-from src.config import ANTHROPIC_MODEL, GOLDEN_TEST_PATH, RESULTS_PATH, TOP_K
+from src.config import GOLDEN_TEST_PATH, LLM_MODEL, RESULTS_PATH, TOP_K
 from src.step6_retrieve import HybridRetriever, RetrievedChunk
-from src.step7_generate import format_context, generate_answer, get_llm_client
+from src.step7_generate import LLMClient, call_llm, format_context, generate_answer, get_llm_client
 
 
 @dataclass
@@ -62,14 +61,14 @@ def _compute_retrieval_metrics(
 
 
 def _judge_answer(
-    client: Anthropic,
+    client: LLMClient,
     question: str,
     reference_answer: str,
     generated_answer: str,
     retrieved_chunks: List[RetrievedChunk],
     should_refuse: bool,
     refused: bool,
-    model: str = ANTHROPIC_MODEL,
+    model: str = LLM_MODEL,
 ) -> Tuple[float, float]:
     """Use LLM-as-judge to score Answer Correctness (0-1) and Faithfulness (0-1)."""
     context_str = format_context(retrieved_chunks)
@@ -93,12 +92,12 @@ def _judge_answer(
         'Respond ONLY with valid JSON: {"answer_correctness": <float>, "faithfulness": <float>}'
     )
 
-    resp = client.messages.create(
-        model=model,
+    raw = call_llm(
+        client=client,
+        user_prompt=judge_prompt,
         max_tokens=120,
-        messages=[{"role": "user", "content": judge_prompt}],
+        model=model,
     )
-    raw = "".join(b.text for b in resp.content if getattr(b, "type", None) == "text").strip()
     match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
     if match:
         try:
@@ -115,7 +114,7 @@ def run_evaluation(
     retriever: HybridRetriever,
     golden_path: Path = GOLDEN_TEST_PATH,
     results_path: Path = RESULTS_PATH,
-    client: Anthropic | None = None,
+    client: LLMClient | None = None,
 ) -> Tuple[pd.DataFrame, List[PipelineMetrics]]:
     """Run Naive RAG baseline and Required pipeline over golden_test_set.csv."""
     if client is None:

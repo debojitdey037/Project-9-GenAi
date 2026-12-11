@@ -25,12 +25,12 @@ from typing import List
 import pandas as pd
 
 from src.config import (
-    ANTHROPIC_MODEL,
     CASE_STUDY_LABEL,
     CHROMA_COLLECTION_NAME,
     DENSE_RELEVANCE_THRESHOLD,
     EMBEDDING_MODEL_NAME,
     GOLDEN_TEST_PATH,
+    LLM_MODEL,
     MAX_CHUNK_CHARS,
     MIN_CHUNK_CHARS,
     PDF_PATH,
@@ -55,15 +55,15 @@ from src.step8_evaluate import run_evaluation
 
 # 3 Demo questions matching STEP 7 guide: Q1 (in-scope), Q2 (in-scope), Q3 (out-of-scope)
 DEMO_Q1 = (
-    "Our deployment failed on Friday afternoon at 15:30 UTC because a release was blocked—"
-    "when are standard production deployments allowed and who must approve an emergency fix during a freeze?"
+    "A commanding pass was blocked on Sunday at 02:30 UTC—when are standard commanding passes "
+    "scheduled and who must authorize an emergency pass during a blackout?"
 )
 DEMO_Q2 = (
-    "An enterprise customer's integration is failing with ERR-429-QUOTA during their product launch—"
-    "how can we verify the error came from the edge gateway and temporarily raise their limit?"
+    "Telemetry ingest is failing with ERR-429-FRAME-DROP during a science dump—how do we verify "
+    "the node origin and grant a temporary buffer boost?"
 )
 DEMO_Q3_OUT_OF_SCOPE = (
-    "What is the corporate Wi-Fi password and guest network VLAN for the Frankfurt office?"
+    "What is the Wi-Fi password and guest VLAN for the Fairbanks ground station office?"
 )
 
 
@@ -116,12 +116,12 @@ def run_pipeline(
     print(f"Case study     : {CASE_STUDY_LABEL}")
     print(f"Python version : {platform.python_version()}")
     print(f"Libraries      : {', '.join(libs)}")
-    print(f"LLM used       : {ANTHROPIC_MODEL}")
+    print(f"LLM used       : {LLM_MODEL}")
     print(f"Run started    : {started_str}")
     print()
 
-    # Ensure scanned image-only PDF exists
-    pdf_path = generate_scanned_pdf(PDF_PATH)
+    # Ensure PDF exists (generate fallback scanned PDF only if missing)
+    pdf_path = PDF_PATH if PDF_PATH.exists() else generate_scanned_pdf(PDF_PATH)
 
     # =========================================================================
     # STEP 1: LOAD & EXTRACT
